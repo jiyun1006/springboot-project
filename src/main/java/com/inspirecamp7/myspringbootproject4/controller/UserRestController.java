@@ -6,6 +6,7 @@ import com.inspirecamp7.myspringbootproject4.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,11 +24,13 @@ public class UserRestController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<UserEntity> getUsers() {
         return userRepository.findAll();
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public UserEntity getUserById(@PathVariable Long id) {
         Optional<UserEntity> optionalUser = userRepository.findById(id);
         UserEntity user = getOrElseThrow(optionalUser);
@@ -59,6 +62,11 @@ public class UserRestController {
         UserEntity user = getOrElseThrow(userRepository.findById(id));
         userRepository.delete(user);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/welcome")
+    public String welcome() {
+        return "Welcome this endpoint is not secure";
     }
 
 }
